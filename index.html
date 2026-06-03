@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小菜媽記帳">
+<title>小菜媽記帳本</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#3d7a5f;
+  --green-light:#e8f3ee;
+  --green-mid:#6aab8a;
+  --red:#c0523a;
+  --red-light:#faeae6;
+  --bg:#faf8f4;
+  --card:#ffffff;
+  --text:#2c2a26;
+  --text2:#7a776f;
+  --text3:#b0ada6;
+  --border:#ede9e2;
+  --radius:18px;
+  --radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);min-height:100vh;font-family:'Noto Sans TC',sans-serif;color:var(--text)}
+.app{max-width:430px;margin:0 auto;padding-bottom:4rem}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(160deg,#2e6b4f 0%,#4a9470 100%);
+  padding:52px 1.25rem 1.4rem;
+  position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,0.06);
+}
+.header::after{
+  content:'';position:absolute;bottom:-60px;left:-20px;
+  width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;position:relative;z-index:1}
+.app-name{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:rgba(255,255,255,0.9);letter-spacing:1px}
+.month-nav{display:flex;align-items:center;gap:12px}
+.month-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background 0.2s}
+.month-btn:active{background:rgba(255,255,255,0.28)}
+.month-label{color:#fff;font-size:15px;font-weight:600;min-width:80px;text-align:center}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.stat-card{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:12px 14px;backdrop-filter:blur(4px)}
+.stat-label{font-size:11px;color:rgba(255,255,255,0.7);margin-bottom:5px;letter-spacing:0.5px}
+.stat-value{font-family:'Noto Serif TC',serif;font-size:24px;font-weight:700;color:#fff}
+.stat-value.red{color:#ffb3a0}
+
+/* ── TABS ── */
+.tabs-wrap{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.tabs{display:flex;padding:0 0.5rem}
+.tab{flex:1;padding:14px 0;text-align:center;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2.5px solid transparent;transition:color 0.2s,border-color 0.2s}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:600}
+
+/* ── SECTION ── */
+.section{padding:1.1rem 1rem}
+
+/* ── FORM CARD ── */
+.form-card{background:var(--card);border-radius:var(--radius);padding:1.2rem;margin-bottom:12px;border:1px solid var(--border)}
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.2rem}
+.type-btn{padding:11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;text-align:center;background:var(--bg);color:var(--text2);transition:all 0.2s}
+.type-btn.income.active{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.type-btn.expense.active{background:var(--red-light);border-color:var(--red);color:var(--red)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.full{grid-template-columns:1fr}
+.form-label{font-size:11px;color:var(--text3);margin-bottom:5px;font-weight:500;letter-spacing:0.3px}
+.form-input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;transition:border-color 0.2s,background 0.2s;-webkit-appearance:none;appearance:none}
+select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b0ada6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.form-input:focus{outline:none;border-color:var(--green);background:#fff}
+.submit-btn{width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;font-family:'Noto Sans TC',sans-serif;letter-spacing:0.5px;transition:opacity 0.2s;margin-top:6px}
+.submit-btn:active{opacity:0.85}
+
+/* ── RECORDS ── */
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px}
+.list-title{font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;color:var(--text)}
+.list-count{font-size:12px;color:var(--text3);background:var(--border);padding:3px 10px;border-radius:20px}
+.records-card{background:var(--card);border-radius:var(--radius);padding:0 1rem;border:1px solid var(--border)}
+.record-item{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--border)}
+.record-item:last-child{border-bottom:none}
+.record-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.record-icon.income{background:var(--green-light)}
+.record-icon.expense{background:var(--red-light)}
+.record-info{flex:1;min-width:0}
+.record-cat{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.record-amount{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:700;flex-shrink:0}
+.record-amount.income{color:var(--green)}
+.record-amount.expense{color:var(--red)}
+.record-del{color:var(--text3);cursor:pointer;padding:6px;flex-shrink:0;font-size:16px;border-radius:8px;transition:background 0.15s}
+.record-del:active{background:var(--border)}
+.empty{text-align:center;padding:3rem 0;color:var(--text3);font-size:14px;line-height:2}
+
+/* ── SUMMARY ── */
+.summary-block{background:var(--card);border-radius:var(--radius);padding:1.2rem;margin-bottom:12px;border:1px solid var(--border)}
+.sb-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.sb-emoji{font-size:14px}
+.sb-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px}
+.sb-label{color:var(--text2)}
+.sb-val{font-weight:600}
+.sb-green{color:var(--green)}
+.sb-red{color:var(--red)}
+.sb-divider{border:none;border-top:1px dashed var(--border);margin:8px 0}
+.sb-net{display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px}
+.sb-net-label{font-size:15px;font-weight:600;color:var(--text)}
+.net-total{font-family:'Noto Serif TC',serif;font-size:26px;font-weight:700}
+
+/* ── EXPORT ── */
+.export-card{background:var(--card);border-radius:var(--radius);padding:1.2rem;margin-bottom:12px;border:1px solid var(--border)}
+.ex-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:1px;margin-bottom:8px}
+.ex-desc{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7}
+.ex-btn{width:100%;padding:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-family:'Noto Sans TC',sans-serif;transition:border-color 0.2s,background 0.2s}
+.ex-btn:active{background:var(--border)}
+.ex-btn.primary{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ex-grid .ex-btn{margin-bottom:0}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:#fff;padding:11px 22px;border-radius:24px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.25s,transform 0.25s;pointer-events:none;white-space:nowrap;z-index:999}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--card);border-top:1px solid var(--border);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;color:var(--text3);font-size:10px;font-weight:500;transition:color 0.2s}
+.bnav-item.active{color:var(--green)}
+.bnav-icon{font-size:22px;line-height:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top" style="justify-content:center">
+      <div class="month-nav">
+        <button class="month-btn" onclick="changeMonth(-1)">&#8249;</button>
+        <span class="month-label" id="header-month"></span>
+        <button class="month-btn" onclick="changeMonth(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">本月收入</div>
+        <div class="stat-value" id="total-income">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本月支出</div>
+        <div class="stat-value red" id="total-expense">$0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- views -->
+  <div id="view-add" class="section">
+    <div class="form-card">
+      <div class="type-toggle">
+        <div class="type-btn income active" id="btn-income" onclick="setType('income')">＋ 收入</div>
+        <div class="type-btn expense" id="btn-expense" onclick="setType('expense')">－ 支出</div>
+      </div>
+      <div class="form-row">
+        <div><div class="form-label">金額（元）</div><input class="form-input" type="number" id="input-amount" placeholder="0" inputmode="decimal"></div>
+        <div><div class="form-label">日期</div><input class="form-input" type="date" id="input-date"></div>
+      </div>
+      <div class="form-row full"><div><div class="form-label">分類</div><select class="form-input" id="input-cat"></select></div></div>
+      <div class="form-row full" style="margin-bottom:14px"><div><div class="form-label">備註（選填）</div><input class="form-input" type="text" id="input-note" placeholder="例：王小明 私教 x8堂"></div></div>
+      <button class="submit-btn" onclick="addRecord()">新增記錄</button>
+    </div>
+  </div>
+
+  <div id="view-list" class="section" style="display:none">
+    <div class="list-header">
+      <span class="list-title" id="list-month-label"></span>
+      <span class="list-count" id="records-count">0 筆</span>
+    </div>
+    <div class="records-card"><div id="records-list"></div></div>
+  </div>
+
+  <div id="view-summary" class="section" style="display:none">
+    <div class="summary-block" id="summary-studio"></div>
+    <div class="summary-block" id="summary-family"></div>
+    <div class="summary-block" id="summary-net"></div>
+  </div>
+
+  <div id="view-export" class="section" style="display:none">
+    <div class="export-card">
+      <div class="ex-title">匯出當月資料</div>
+      <div class="ex-desc">匯出 <span id="export-month-label"></span> 所有記錄為 CSV，可用 Excel 或 Google 試算表開啟。</div>
+      <button class="ex-btn primary" onclick="exportCSV('month')">⬇ 匯出本月 CSV</button>
+    </div>
+    <div class="export-card">
+      <div class="ex-title">匯出全部資料</div>
+      <div class="ex-desc">匯出所有月份完整記錄，適合年度對帳或備份。</div>
+      <div class="ex-grid">
+        <button class="ex-btn" onclick="exportCSV('all')">⬇ 全部匯出</button>
+        <button class="ex-btn" onclick="exportCSV('studio')">🏋 僅工作室</button>
+      </div>
+      <button class="ex-btn" onclick="exportCSV('family')">🏠 僅家庭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <div class="bnav-item active" id="bnav-add" onclick="switchTab('add')">
+    <div class="bnav-icon">＋</div>
+    <div>新增</div>
+  </div>
+  <div class="bnav-item" id="bnav-list" onclick="switchTab('list')">
+    <div class="bnav-icon">📋</div>
+    <div>明細</div>
+  </div>
+  <div class="bnav-item" id="bnav-summary" onclick="switchTab('summary')">
+    <div class="bnav-icon">📊</div>
+    <div>總覽</div>
+  </div>
+  <div class="bnav-item" id="bnav-export" onclick="switchTab('export')">
+    <div class="bnav-icon">📤</div>
+    <div>匯出</div>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var CATS={
+  income:[
+    {label:'工作室｜私人教練',group:'studio'},
+    {label:'工作室｜團課',group:'studio'},
+    {label:'工作室｜講師',group:'studio'},
+    {label:'工作室｜其他',group:'studio'},
+    {label:'家庭｜其他收入',group:'family'}
+  ],
+  expense:[
+    {label:'家庭｜食材採購',group:'family'},
+    {label:'家庭｜餐食費',group:'family'},
+    {label:'家庭｜小孩費用',group:'family'},
+    {label:'家庭｜固定支出',group:'family'},
+    {label:'家庭｜其他',group:'family'},
+    {label:'工作室｜器材耗材',group:'studio'},
+    {label:'工作室｜其他',group:'studio'}
+  ]
+};
+var CAT_ICON={
+  '工作室｜私人教練':'🏋','工作室｜團課':'👥','工作室｜講師':'🎤','工作室｜其他':'💼',
+  '家庭｜其他收入':'💰','家庭｜食材採購':'🛒','家庭｜餐食費':'🍱','家庭｜小孩費用':'👶',
+  '家庭｜固定支出':'🏠','家庭｜其他':'📦','工作室｜器材耗材':'⚙️','工作室｜其他':'💼'
+};
+var currentType='income';
+var records=[];
+var viewYear=new Date().getFullYear();
+var viewMonth=new Date().getMonth()+1;
+try{records=JSON.parse(localStorage.getItem('caicai_records')||'[]');}catch(e){records=[];}
+
+function fmt(n){return'$'+Math.round(n).toLocaleString();}
+function getYM(){return viewYear+'-'+(viewMonth<10?'0':'')+viewMonth;}
+function getMonthRecords(){return records.filter(function(r){return r.date.indexOf(getYM())===0;});}
+function monthLabel(){return viewYear+'年'+viewMonth+'月';}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+function init(){
+  document.getElementById('header-month').textContent=monthLabel();
+  var today=new Date();
+  var mm=today.getMonth()+1;var dd=today.getDate();
+  document.getElementById('input-date').value=today.getFullYear()+'-'+(mm<10?'0':'')+mm+'-'+(dd<10?'0':'')+dd;
+  updateCats();updateStats();
+}
+
+function changeMonth(d){
+  viewMonth+=d;
+  if(viewMonth>12){viewMonth=1;viewYear++;}
+  if(viewMonth<1){viewMonth=12;viewYear--;}
+  document.getElementById('header-month').textContent=monthLabel();
+  updateStats();
+  var active=document.querySelector('.bnav-item.active').id.replace('bnav-','');
+  if(active==='list')renderList();
+  if(active==='summary')renderSummary();
+  if(active==='export')document.getElementById('export-month-label').textContent=monthLabel();
+}
+
+function setType(t){
+  currentType=t;
+  document.getElementById('btn-income').classList.toggle('active',t==='income');
+  document.getElementById('btn-expense').classList.toggle('active',t==='expense');
+  updateCats();
+}
+
+function updateCats(){
+  var sel=document.getElementById('input-cat');
+  var html='';
+  var list=CATS[currentType];
+  for(var i=0;i<list.length;i++){
+    html+='<option value="'+list[i].label+'|'+list[i].group+'">'+list[i].label+'</option>';
+  }
+  sel.innerHTML=html;
+}
+
+function addRecord(){
+  var amt=parseFloat(document.getElementById('input-amount').value);
+  var date=document.getElementById('input-date').value;
+  var catVal=document.getElementById('input-cat').value;
+  var note=document.getElementById('input-note').value.trim();
+  if(!amt||amt<=0){showToast('請輸入金額');return;}
+  if(!date){showToast('請選擇日期');return;}
+  if(!catVal){showToast('請選擇分類');return;}
+  var parts=catVal.split('|');
+  records.unshift({id:Date.now(),type:currentType,amount:amt,date:date,cat:parts[0],group:parts[1],note:note});
+  try{localStorage.setItem('caicai_records',JSON.stringify(records));}catch(e){}
+  document.getElementById('input-amount').value='';
+  document.getElementById('input-note').value='';
+  updateStats();showToast('✓ 已新增！');
+}
+
+function deleteRecord(id){
+  if(!confirm('確定刪除這筆記錄？'))return;
+  records=records.filter(function(r){return r.id!==id;});
+  try{localStorage.setItem('caicai_records',JSON.stringify(records));}catch(e){}
+  updateStats();renderList();
+}
+
+function updateStats(){
+  var mr=getMonthRecords();var inc=0,exp=0;
+  for(var i=0;i<mr.length;i++){if(mr[i].type==='income')inc+=mr[i].amount;else exp+=mr[i].amount;}
+  document.getElementById('total-income').textContent=fmt(inc);
+  document.getElementById('total-expense').textContent=fmt(exp);
+}
+
+function renderList(){
+  var mr=getMonthRecords();
+  document.getElementById('list-month-label').textContent=monthLabel();
+  document.getElementById('records-count').textContent=mr.length+' 筆';
+  var el=document.getElementById('records-list');
+  if(!mr.length){el.innerHTML='<div class="empty">🌿<br>本月尚無記錄<br><span style="font-size:12px">新增第一筆吧！</span></div>';return;}
+  var html='';
+  for(var i=0;i<mr.length;i++){
+    var r=mr[i];
+    var icon=CAT_ICON[r.cat]||'📝';
+    var sign=r.type==='income'?'+':'-';
+    html+='<div class="record-item">'
+      +'<div class="record-icon '+r.type+'">'+icon+'</div>'
+      +'<div class="record-info">'
+      +'<div class="record-cat">'+r.cat+'</div>'
+      +'<div class="record-sub">'+r.date+(r.note?' &nbsp;·&nbsp; '+r.note:'')+'</div>'
+      +'</div>'
+      +'<div class="record-amount '+r.type+'">'+sign+fmt(r.amount)+'</div>'
+      +'<div class="record-del" onclick="deleteRecord('+r.id+')">✕</div>'
+      +'</div>';
+  }
+  el.innerHTML=html;
+}
+
+function renderSummary(){
+  var mr=getMonthRecords();var si=0,se=0,fi=0,fe=0;
+  for(var i=0;i<mr.length;i++){var r=mr[i];
+    if(r.group==='studio'&&r.type==='income')si+=r.amount;
+    if(r.group==='studio'&&r.type==='expense')se+=r.amount;
+    if(r.group==='family'&&r.type==='income')fi+=r.amount;
+    if(r.group==='family'&&r.type==='expense')fe+=r.amount;
+  }
+  var sn=si-se,fn=fi-fe,tn=sn+fn;
+  document.getElementById('summary-studio').innerHTML=
+    '<div class="sb-title"><span class="sb-emoji">🏋</span> 工作室 &nbsp;'+monthLabel()+'</div>'
+    +'<div class="sb-row"><span class="sb-label">收入</span><span class="sb-val sb-green">'+fmt(si)+'</span></div>'
+    +'<div class="sb-row"><span class="sb-label">支出</span><span class="sb-val sb-red">'+fmt(se)+'</span></div>'
+    +'<hr class="sb-divider">'
+    +'<div class="sb-net"><span class="sb-net-label">結餘</span><span class="net-total" style="color:'+(sn>=0?'var(--green)':'var(--red)')+'">'+fmt(sn)+'</span></div>';
+  document.getElementById('summary-family').innerHTML=
+    '<div class="sb-title"><span class="sb-emoji">🏠</span> 家庭 &nbsp;'+monthLabel()+'</div>'
+    +'<div class="sb-row"><span class="sb-label">收入</span><span class="sb-val sb-green">'+fmt(fi)+'</span></div>'
+    +'<div class="sb-row"><span class="sb-label">支出</span><span class="sb-val sb-red">'+fmt(fe)+'</span></div>'
+    +'<hr class="sb-divider">'
+    +'<div class="sb-net"><span class="sb-net-label">結餘</span><span class="net-total" style="color:'+(fn>=0?'var(--green)':'var(--red)')+'">'+fmt(fn)+'</span></div>';
+  document.getElementById('summary-net').innerHTML=
+    '<div class="sb-title"><span class="sb-emoji">📊</span> 本月總結餘</div>'
+    +'<div class="sb-net" style="padding-top:4px"><span class="sb-net-label" style="font-size:16px">合計</span><span class="net-total" style="font-size:30px;color:'+(tn>=0?'var(--green)':'var(--red)')+'">'+fmt(tn)+'</span></div>';
+}
+
+function exportCSV(mode){
+  var data=[];
+  if(mode==='month')data=getMonthRecords();
+  else if(mode==='studio')data=records.filter(function(r){return r.group==='studio';});
+  else if(mode==='family')data=records.filter(function(r){return r.group==='family';});
+  else data=records.slice();
+  if(!data.length){showToast('此範圍內沒有記錄');return;}
+  data.sort(function(a,b){return a.date.localeCompare(b.date);});
+  var BOM='\uFEFF';
+  var header='日期,類型,分類,群組,金額,備註\n';
+  var rows=data.map(function(r){
+    return[r.date,r.type==='income'?'收入':'支出',r.cat,r.group==='studio'?'工作室':'家庭',r.amount,'"'+(r.note||'').replace(/"/g,'""')+'"'].join(',');
+  }).join('\n');
+  var blob=new Blob([BOM+header+rows],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download=(mode==='month'?'小菜媽記帳_'+getYM():'小菜媽記帳_'+(mode==='all'?'全部':mode==='studio'?'工作室':'家庭'))+'.csv';
+  a.click();URL.revokeObjectURL(url);showToast('✓ 匯出成功！');
+}
+
+function switchTab(t){
+  var views=['add','list','summary','export'];
+  for(var i=0;i<views.length;i++){
+    document.getElementById('view-'+views[i]).style.display=views[i]===t?'block':'none';
+    document.getElementById('bnav-'+views[i]).classList.toggle('active',views[i]===t);
+  }
+  if(t==='list')renderList();
+  if(t==='summary')renderSummary();
+  if(t==='export')document.getElementById('export-month-label').textContent=monthLabel();
+}
+
+window.onload=function(){init();};
+</script>
+</body>
+</html>
